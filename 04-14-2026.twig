@@ -1,0 +1,664 @@
+ {% set currentId = function('get_page_by_path', function('get_permalink')|split('/')|last, 'ARRAY_N', 'post')[0] %}
+ {% set currentDate = "now"|date("Y-m-d") %}
+ {% set testDate = impexp_cachedDate %}
+ 
+
+ 
+
+ {% if impexp_locale == '' %}
+ {#-# Sets locale logic #-#}
+ 
+ {% set slug = function('get_permalink')|split('/') %}
+ {% if slug[3]|length == 2 %}
+ {% set impexp_locale = 'en_' ~ slug[3] %}
+ {% else %}
+ {% set impexp_locale = 'en_us' %}
+ {% endif %}
+ {% if impexp_locale == 'en_mx' %}
+ {% set impexp_locale = 'es_mx' %}
+ {% endif %}
+ {% if impexp_locale == 'en_gb' %}
+ {% set impexp_locale = 'en_uk' %}
+ {% endif %}
+ {% endif %}
+ {% set locale = impexp_locale %}
+ {% set locale_code = locale %}
+ {% if (locale != 'en_us' and locale != 'en_ca' and locale != 'en_uk') %}
+ {% set locale = 'en_us' %}
+ {% endif %}
+ 
+
+ {% set locale = impexp_locale %}
+
+
+ 
+  {% if locale is empty or locale == "" %}
+      {% set locale = 'en_us' %}
+  {% endif %}
+ 
+ 
+  <div style="display:none" id="debug">dse_id={{ dse_id_set }}|locale={{ locale }}|impexp_coin_id={{ impexp_coin_id}}</div>
+ {% set dataDSE = do_shortcode_twig('[embed_dse uuid="gxfcy-coinhtb-pub-gsheet" id="' ~ dse_id_set ~ '" locale="' ~ locale ~ '" cacheBreak="2162"]')|json_decode %}
+ 
+
+ 
+
+ {% set dataFF = 'null' %}
+ 
+
+ {#-# Sets URLs to be region specific #-#}
+ {% set urlSplit = locale|split('_') %}
+ {% set url = '/' %}
+ {% if locale == 'en_au' %}
+ {% set url = '.au/' %}
+ {% elseif locale == 'en_us' %}
+ {% set url = '/' %}
+ {% elseif locale == 'en_uk' or locale == 'en_ca' %}
+ {% set url = '/' ~ urlSplit[1] ~ '/' %}
+ {% else %}
+ {% set url = '/' %}
+ {% endif %}
+ 
+
+ {% if dataFF.id %}
+ {% set id = dataFF.id %}
+ {% else %}
+ {% set id = dataDSE.id %}
+ {% endif %}
+ {% if dataFF.active %}
+ {% set active = dataFF.active %}
+ {% else %}
+ {% set active = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.symbol %}
+ {% set symbol = dataFF.symbol %}
+ {% else %}
+ {% set symbol = dataDSE.symbol %}
+ {% endif %}
+ {% if dataFF.name %}
+ {% set name = dataFF.name %}
+ {% else %}
+ {% set name = dataDSE.name %}
+ {% endif %}
+ 
+
+ {#-# {% if dataFF.detail.marketRank %}
+ {% set marketRank = dataFF.detail.marketRank %}
+ {% else %}
+ {% set marketRank = dataDSE.market_cap_rank %}
+ {% endif %} #-#}
+ 
+
+ {% set marketRank = dataDSE.market_cap_rank %}
+ 
+
+ {% if dataFF.detail.releaseDate %}
+ {% set releaseDate = dataFF.detail.releaseDate %}
+ {% else %}
+ {% set releaseDate = dataDSE.genesis_date %}
+ {% endif %}
+ {% if dataFF.detail.consensusMethod %}
+ {% set consensusMethod = dataFF.detail.consensusMethod %}
+ {% else %}
+ {% set consensusMethod = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.detail.algorithm %}
+ {% set algorithm = dataFF.detail.algorithm %}
+ {% else %}
+ {% set algorithm = dataDSE.hashing_algorithm %}
+ {% endif %}
+ {% if dataFF.detail.mineable %}
+ {% set mineable = dataFF.detail.mineable %}
+ {% else %}
+ {% set mineable = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.market.currency %}
+ {% set targetFiat = dataFF.market.currency %}
+ {% else %}
+ {% set targetFiat = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.market.marketCap %}
+ {% set marketCap = dataFF.market.marketCap %}
+ {% else %}
+ {% set marketCap = dataDSE.market_cap_in_usd %}
+ {% endif %}
+ {% if dataFF.market.price.current > '0.0001' %}
+ {% set price = dataFF.market.price.current %}
+ {% else %}
+ {% set price = dataDSE.current_price %}
+ {% endif %}
+ {% if dataFF.market.price.change24h %}
+ {% set change24h = dataFF.market.price.change24h %}
+ {% else %}
+ {% set change24h = dataDSE.price_change_24h %}
+ {% endif %}
+ {% if dataFF.market.price.percentageChange24h %}
+ {% set percentChange24h = dataFF.market.price.percentageChange24h %}
+ {% else %}
+ {% set percentChange24h = dataDSE.price_change_percentage_24h %}
+ {% endif %}
+ {% if dataFF.market.price.lastUpdated %}
+ {% set priceTimestamp = dataFF.market.price.lastUpdated %}
+ {% else %}
+ {% set priceTimestamp = dataDSE.timestamp %}
+ {% endif %}
+ {% if dataFF.market.ohlcvDaily.from %}
+ {% set ohlcStart = dataFF.market.ohlcvDaily.from %}
+ {% else %}
+ {% set ohlcStart = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.market.ohlcvDaily.to %}
+ {% set ohlcEnd = dataFF.market.ohlcvDaily.to %}
+ {% else %}
+ {% set ohlcEnd = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.market.ohlcvDaily.data.0 %}
+ {% set ohlc0 = dataFF.market.ohlcvDaily.data.0 %}
+ {% else %}
+ {% set ohlc0 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.market.ohlcvDaily.data.1 %}
+ {% set ohlc1 = dataFF.market.ohlcvDaily.data.1 %}
+ {% else %}
+ {% set ohlc1 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.market.ohlcvDaily.data.2 %}
+ {% set ohlc2 = dataFF.market.ohlcvDaily.data.2 %}
+ {% else %}
+ {% set ohlc2 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.market.ohlcvDaily.data.3 %}
+ {% set ohlc3 = dataFF.market.ohlcvDaily.data.3 %}
+ {% else %}
+ {% set ohlc3 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.market.ohlcvDaily.data.4 %}
+ {% set ohlc4 = dataFF.market.ohlcvDaily.data.4 %}
+ {% else %}
+ {% set ohlc4 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.market.ohlcvDaily.data.5 %}
+ {% set ohlc5 = dataFF.market.ohlcvDaily.data.5 %}
+ {% else %}
+ {% set ohlc5 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.market.ohlcvDaily.data.6 %}
+ {% set ohlc6 = dataFF.market.ohlcvDaily.data.6 %}
+ {% else %}
+ {% set ohlc6 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.market.ohlcvDaily.data.7 %}
+ {% set ohlc7 = dataFF.market.ohlcvDaily.data.7 %}
+ {% else %}
+ {% set ohlc7 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.website.0 %}
+ {% set websiteLink = dataFF.links.website.0 %}
+ {% else %}
+ {% set websiteLink = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.whitepaper.0 %}
+ {% set whitepaper0 = dataFF.links.whitepaper.0 %}
+ {% else %}
+ {% set whitepaper0 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.whitepaper.1 %}
+ {% set whitepaper1 = dataFF.links.whitepaper.1 %}
+ {% else %}
+ {% set whitepaper1 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.whitepaper.2 %}
+ {% set whitepaper2 = dataFF.links.whitepaper.2 %}
+ {% else %}
+ {% set whitepaper2 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.twitter.0 %}
+ {% set twitter = dataFF.links.twitter.0 %}
+ {% else %}
+ {% set twitter = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.reddit.0 %}
+ {% set reddit = dataFF.links.reddit.0 %}
+ {% else %}
+ {% set reddit = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.messageBoard.0 %}
+ {% set messageBoard0 = dataFF.links.messageBoard.0 %}
+ {% else %}
+ {% set messageBoard0 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.messageBoard.1 %}
+ {% set messageBoard1 = dataFF.links.messageBoard.1 %}
+ {% else %}
+ {% set messageBoard1 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.messageBoard.2 %}
+ {% set messageBoard2 = dataFF.links.messageBoard.2 %}
+ {% else %}
+ {% set messageBoard2 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.announcement.0 %}
+ {% set announcement0 = dataFF.links.announcement.0 %}
+ {% else %}
+ {% set announcement0 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.announcement.1 %}
+ {% set announcement1 = dataFF.links.announcement.1 %}
+ {% else %}
+ {% set announcement1 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.explorer.0 %}
+ {% set explorer0 = dataFF.links.explorer.0 %}
+ {% else %}
+ {% set explorer0 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.explorer.1 %}
+ {% set explorer1 = dataFF.links.explorer.1 %}
+ {% else %}
+ {% set explorer1 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.explorer.2 %}
+ {% set explorer2 = dataFF.links.explorer.2 %}
+ {% else %}
+ {% set explorer2 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.explorer.3 %}
+ {% set explorer3 = dataFF.links.explorer.3 %}
+ {% else %}
+ {% set explorer3 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.sourceCode.0 %}
+ {% set sourceCode0 = dataFF.links.sourceCode.0 %}
+ {% else %}
+ {% set sourceCode0 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.links.sourceCode.1 %}
+ {% set sourceCode1 = dataFF.links.sourceCode.1 %}
+ {% else %}
+ {% set sourceCode1 = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.customContent.intro %}
+ {% set customIntro = dataFF.customContent.intro %}
+ {% else %}
+ {% set customIntro = dataDSE.custom_intro %}
+ {% endif %}
+ {% if dataFF.customContent.verdict %}
+ {% set customVerdict = dataFF.customContent.verdict %}
+ {% else %}
+ {% set customVerdict = dataDSE.custom_verdict %}
+ {% endif %}
+ {% if dataFF.customContent.teamMembers %}
+ {% set customTeamMembers = dataFF.customContent.teamMembers %}
+ {% else %}
+ {% set customTeamMembers = dataDSE.team_members %}
+ {% endif %}
+ {% if dataFF.customContent.partnerships %}
+ {% set customPartnerships = dataFF.customContent.partnerships %}
+ {% else %}
+ {% set customPartnerships = dataDSE.partnerships %}
+ {% endif %}
+ {% if dataFF.customContent.tokenUses %}
+ {% set customTokenUses = dataFF.customContent.tokenUses %}
+ {% else %}
+ {% set customTokenUses = dataDSE.token_uses %}
+ {% endif %}
+ {% if dataFF.customContent.industry %}
+ {% set customIndustry = dataFF.customContent.industry %}
+ {% else %}
+ {% set customIndustry = dataDSE.industry %}
+ {% endif %}
+ {% if dataFF.customContent.network %}
+ {% set customNetwork = dataFF.customContent.network %}
+ {% else %}
+ {% set customNetwork = dataDSE.network %}
+ {% endif %}
+ {% if dataFF.customContent.sourceBox %}
+ {% set customSourcebox = dataFF.customContent.sourceBox %}
+ {% else %}
+ {% set customSourcebox = dataDSE.sourcebox %}
+ {% endif %}
+ {% if dataFF.image %}
+ {% set image = dataFF.image %}
+ {% else %}
+ {% set image = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.type %}
+ {% set dataType = dataFF.type %}
+ {% else %}
+ {% set dataType = dataDSE.null %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set maxSupply = dataFF.null %}
+ {% else %}
+ {% set maxSupply = dataDSE.max_supply %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set totalSupply = dataFF.null %}
+ {% else %}
+ {% set totalSupply = dataDSE.total_supply %}
+ {% endif %}
+ {% if (dataDSE.circulating_supply and dataDSE.circulating_supply != 0) %}
+ {% set circulatingSupply = dataDSE.circulating_supply %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set totalVolume24h = dataFF.null %}
+ {% else %}
+ {% set totalVolume24h = dataDSE.total_volume_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set high24h = dataFF.null %}
+ {% else %}
+ {% set high24h = dataDSE.high_twenty_four_h_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set low24h = dataFF.null %}
+ {% else %}
+ {% set low24h = dataDSE.low_twenty_four_h_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set atl = dataFF.null %}
+ {% else %}
+ {% set atl = dataDSE.atl_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set atlDate = dataFF.null %}
+ {% else %}
+ {% set atlDate = dataDSE.atl_date_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set atlPercentChange = dataFF.null %}
+ {% else %}
+ {% set atlPercentChange = dataDSE.atl_change_percentage_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set ath = dataFF.null %}
+ {% else %}
+ {% set ath = dataDSE.ath_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set athDate = dataFF.null %}
+ {% else %}
+ {% set athDate = dataDSE.ath_date_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set athPercentChange = dataFF.null %}
+ {% else %}
+ {% set athPercentChange = dataDSE.ath_change_percentage_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange7d = dataFF.null %}
+ {% else %}
+ {% set percentChange7d = dataDSE.price_change_percentage_7d %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange14d = dataFF.null %}
+ {% else %}
+ {% set percentChange14d = dataDSE.price_change_percentage_14d %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange30d = dataFF.null %}
+ {% else %}
+ {% set percentChange30d = dataDSE.price_change_percentage_30d %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange60d = dataFF.null %}
+ {% else %}
+ {% set percentChange60d = dataDSE.price_change_percentage_60d %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange200d = dataFF.null %}
+ {% else %}
+ {% set percentChange200d = dataDSE.price_change_percentage_200d %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange1y = dataFF.null %}
+ {% else %}
+ {% set percentChange1y = dataDSE.price_change_percentage_1y %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set marketCapChange24h = dataFF.null %}
+ {% else %}
+ {% set marketCapChange24h = dataDSE.market_cap_change_24h %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set marketCapPercentChange24h = dataFF.null %}
+ {% else %}
+ {% set marketCapPercentChange24h = dataDSE.market_cap_change_percentage_24h %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange1h = dataFF.null %}
+ {% else %}
+ {% set percentChange1h = dataDSE.price_change_percentage_1h_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange7d = dataFF.null %}
+ {% else %}
+ {% set percentChange7d = dataDSE.price_change_percentage_7d_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange14d = dataFF.null %}
+ {% else %}
+ {% set percentChange14d = dataDSE.price_change_percentage_14d_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange30d = dataFF.null %}
+ {% else %}
+ {% set percentChange30d = dataDSE.price_change_percentage_30d_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange60d = dataFF.null %}
+ {% else %}
+ {% set percentChange60d = dataDSE.price_change_percentage_60d_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange200d = dataFF.null %}
+ {% else %}
+ {% set percentChange200d = dataDSE.price_change_percentage_200d_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ {% set percentChange1y = dataFF.null %}
+ {% else %}
+ {% set percentChange1y = dataDSE.price_change_percentage_1y_in_usd %}
+ {% endif %}
+ {% if dataFF.null %}
+ 
+
+ {% else %}
+ {% set developments = dataDSE.developments %}
+ {% endif %}
+ {% set tableCode = dataDSE.table_code %}
+ {% if impexp_tablecode != '' %}
+ {% set tableCode = impexp_tablecode %}
+ {% endif %}
+ {% if impexp_tableCode != '' %}
+ {% set tableCode = impexp_tableCode %}
+ {% endif %}
+ 
+
+ 
+
+ 
+
+ {% if locale_code == 'en_au' %}{% set country, curName, curCode, curSym, website = 'Australia', 'Australian dollar', 'AUD', '$', 'Finder' %}
+ {% elseif locale_code == 'en_ca' %}{% set country, curName, curCode, curSym, website = 'Canada', 'Canadian dollar', 'CAD', '$', 'Finder Canada' %}
+ {% elseif locale_code == 'en_uk' %}{% set country, curName, curCode, curSym, website = 'the UK', 'pound', 'GBP', '£', 'Finder UK' %}
+ {% elseif locale_code == 'en_us' %}{% set country, curName, curCode, curSym, website = 'the US', 'US dollar', 'USD', '$', 'Finder.com' %}
+ {% elseif locale_code == 'en_ae' %}{% set country, curName, curCode, curSym, website = 'the United Arab Emirates', 'Emirati dirham', 'AED', 'د.إ', 'Finder United Arab Emirates' %}
+ {% elseif locale_code == 'en_at' %}{% set country, curName, curCode, curSym, website = 'Austria', 'euro', 'EUR', '€', 'Finder Austria' %}
+ {% elseif locale_code == 'en_be' %}{% set country, curName, curCode, curSym, website = 'Belgium', 'euro', 'EUR', '€', 'Finder Belgium' %}
+ {% elseif locale_code == 'en_bo' %}{% set country, curName, curCode, curSym, website = 'Bolivia', 'Bolivian boliviano', 'BOB', 'Bs', 'Finder Bolivia' %}
+ {% elseif locale_code == 'en_br' %}{% set country, curName, curCode, curSym, website = 'Brazil', 'Brazilian real', 'BRL', 'R$', 'Finder Brazil' %}
+ {% elseif locale_code == 'en_ch' %}{% set country, curName, curCode, curSym, website = 'Switzerland', 'Swiss franc', 'CHF', 'Fr.', 'Finder Switzerland' %}
+ {% elseif locale_code == 'en_cl' %}{% set country, curName, curCode, curSym, website = 'Chile', 'Chilean peso', 'CLP', '$', 'Finder Chile' %}
+ {% elseif locale_code == 'en_co' %}{% set country, curName, curCode, curSym, website = 'Colombia', 'Colombian peso', 'COP', '$', 'Finder Colombia' %}
+ {% elseif locale_code == 'en_cr' %}{% set country, curName, curCode, curSym, website = 'Costa Rica', 'Costa Rican colon', 'CRC', '₡', 'Finder Costa Rica' %}
+ {% elseif locale_code == 'en_de' %}{% set country, curName, curCode, curSym, website = 'Germany', 'euro', 'EUR', '€', 'Finder Germany' %}
+ {% elseif locale_code == 'en_dk' %}{% set country, curName, curCode, curSym, website = 'Denmark', 'Danish krone', 'DKK', 'kr', 'Finder Denmark' %}
+ {% elseif locale_code == 'en_eg' %}{% set country, curName, curCode, curSym, website = 'Egypt', 'Egyptian pound', 'EGP', 'ج.م', 'Finder Egypt' %}
+ {% elseif locale_code == 'en_es' %}{% set country, curName, curCode, curSym, website = 'Spain', 'euro', 'EUR', '€', 'Finder Spain' %}
+ {% elseif locale_code == 'en_fi' %}{% set country, curName, curCode, curSym, website = 'Finland', 'euro', 'EUR', '€', 'Finder Finland' %}
+ {% elseif locale_code == 'en_fr' %}{% set country, curName, curCode, curSym, website = 'France', 'euro', 'EUR', '€', 'Finder France' %}
+ {% elseif locale_code == 'en_gr' %}{% set country, curName, curCode, curSym, website = 'Greece', 'euro', 'EUR', '€', 'Finder Greece' %}
+ {% elseif locale_code == 'en_gt' %}{% set country, curName, curCode, curSym, website = 'Guatemala', 'Guatemalan quetzal', 'GTQ', 'Q', 'Finder Guatemala' %}
+ {% elseif locale_code == 'en_hk' %}{% set country, curName, curCode, curSym, website = 'Hong Kong', 'Hong Kong dollar', 'HKD', '$', 'Finder HK' %}
+ {% elseif locale_code == 'en_hu' %}{% set country, curName, curCode, curSym, website = 'Hungary', 'Hungarian forint', 'HUF', 'Ft', 'Finder Hungary' %}
+ {% elseif locale_code == 'en_id' %}{% set country, curName, curCode, curSym, website = 'Indonesia', 'Indonesian rupiah', 'IDR', 'Rp', 'Finder Indonesia' %}
+ {% elseif locale_code == 'en_ie' %}{% set country, curName, curCode, curSym, website = 'Ireland', 'euro', 'EUR', '€', 'Finder Ireland' %}
+ {% elseif locale_code == 'en_in' %}{% set country, curName, curCode, curSym, website = 'India', 'Indian rupee', 'INR', 'Nu.', 'Finder India' %}
+ {% elseif locale_code == 'en_it' %}{% set country, curName, curCode, curSym, website = 'Italy', 'euro', 'EUR', '€', 'Finder Italy' %}
+ {% elseif locale_code == 'en_jp' %}{% set country, curName, curCode, curSym, website = 'Japan', 'Japenese yen', 'JPY', '¥', 'Finder Japan' %}
+ {% elseif locale_code == 'en_ke' %}{% set country, curName, curCode, curSym, website = 'Kenya', 'Kenyan shilling', 'KES', 'Sh', 'Finder Kenya' %}
+ {% elseif locale_code == 'en_kr' %}{% set country, curName, curCode, curSym, website = 'South Korea', 'South Korean won', 'KRW', '₩', 'Finder South Korea' %}
+ {% elseif locale_code == 'en_ma' %}{% set country, curName, curCode, curSym, website = 'Morocco', 'Moroccan dirham', 'MAD', 'د.م.', 'Finder Morocco' %}
+ {% elseif locale_code == 'en_mx' %}{% set country, curName, curCode, curSym, website = 'México', 'Peso mexicano', 'MXN', '$', 'Finder México' %}
+ {% elseif locale_code == 'es_mx' %}{% set country, curName, curCode, curSym, website = 'Mexico', 'Mexican peso', 'MXN', '$', 'Finder Mexico' %}
+ {% elseif locale_code == 'en_my' %}{% set country, curName, curCode, curSym, website = 'Malaysia', 'Malaysian ringgit', 'MYR', 'RM', 'Finder Malaysia' %}
+ {% elseif locale_code == 'en_ng' %}{% set country, curName, curCode, curSym, website = 'Nigeria', 'Nigerian naira', 'NGN', '₦', 'Finder Nigeria' %}
+ {% elseif locale_code == 'en_nl' %}{% set country, curName, curCode, curSym, website = 'the Netherlands', 'euro', 'EUR', '€', 'Finder Netherlands' %}
+ {% elseif locale_code == 'en_no' %}{% set country, curName, curCode, curSym, website = 'Norway', 'Norwegian krone', 'NOK', 'kr', 'Finder Norway' %}
+ {% elseif locale_code == 'en_nz' %}{% set country, curName, curCode, curSym, website = 'New Zealand', 'New Zealand dollar', 'NZD', '$', 'Finder NZ' %}
+ {% elseif locale_code == 'en_ph' %}{% set country, curName, curCode, curSym, website = 'the Philippines', 'Philippine peso', 'PHP', '₱', 'Finder Philippines' %}
+ {% elseif locale_code == 'en_pl' %}{% set country, curName, curCode, curSym, website = 'Poland', 'Polish zloty', 'PLN', 'zł', 'Finder Poland' %}
+ {% elseif locale_code == 'en_pr' %}{% set country, curName, curCode, curSym, website = 'Puerto Rico', 'US dollar', 'USD', '$', 'Finder Puerto Rico' %}
+ {% elseif locale_code == 'en_pt' %}{% set country, curName, curCode, curSym, website = 'Portugal', 'euro', 'EUR', '€', 'Finder Portugal' %}
+ {% elseif locale_code == 'en_ro' %}{% set country, curName, curCode, curSym, website = 'Romania', 'Romanian leu', 'RON', 'lei', 'Finder Romania' %}
+ {% elseif locale_code == 'en_ru' %}{% set country, curName, curCode, curSym, website = 'Russia', 'Russian ruble', 'RUB', '₽', 'Finder Russia' %}
+ {% elseif locale_code == 'en_sa' %}{% set country, curName, curCode, curSym, website = 'Saudi Arabia', 'Saudi riyal', 'SAR', 'ر.س', 'Finder Saudi Arabia' %}
+ {% elseif locale_code == 'en_se' %}{% set country, curName, curCode, curSym, website = 'Sweden', 'Swedish krona', 'SEK', 'kr', 'Finder Sweden' %}
+ {% elseif locale_code == 'en_sg' %}{% set country, curName, curCode, curSym, website = 'Singapore', 'Singapore dollar', 'SGD', '$', 'Finder Singapore' %}
+ {% elseif locale_code == 'en_si' %}{% set country, curName, curCode, curSym, website = 'Slovenia', 'euro', 'EUR', '€', 'Finder Slovenia' %}
+ {% elseif locale_code == 'en_th' %}{% set country, curName, curCode, curSym, website = 'Thailand', 'Thai baht', 'THB', '฿', 'Finder Thailand' %}
+ {% elseif locale_code == 'en_tn' %}{% set country, curName, curCode, curSym, website = 'Tunisia', 'Tunisian dinar', 'TND', 'د.ت', 'Finder Tunisia' %}
+ {% elseif locale_code == 'en_tr' %}{% set country, curName, curCode, curSym, website = 'Türkiye', 'Turkish lira', 'TRY', '₺', 'Finder Türkiye' %}
+ {% elseif locale_code == 'en_tz' %}{% set country, curName, curCode, curSym, website = 'Tanzania', 'Tanzanian shilling', 'TZS', 'TSh', 'Finder Tanzania' %}
+ {% elseif locale_code == 'en_ua' %}{% set country, curName, curCode, curSym, website = 'Ukraine', 'Ukranian hryvnia', 'UAH', '₴', 'Finder Ukraine' %}
+ {% elseif locale_code == 'en_uy' %}{% set country, curName, curCode, curSym, website = 'Uruguay', 'peso Uruguayo', 'UYU', '$', 'Finder Uruguay' %}
+ {% elseif locale_code == 'en_vn' %}{% set country, curName, curCode, curSym, website = 'Vietnam', 'Vietnamese đồng', 'VND', '₫/đ', 'Finder Vietnam' %}
+ {% elseif locale_code == 'en_za' %}{% set country, curName, curCode, curSym, website = 'South Africa', 'South African Rand', 'ZAR', 'R', 'Finder South Africa' %}
+ {% elseif locale_code == 'en_zm' %}{% set country, curName, curCode, curSym, website = 'Zambia', 'Zambian kwacha', 'ZMW', 'ZK', 'Finder Zambia' %}
+ {% elseif locale_code == 'es_ar' %}{% set country, curName, curCode, curSym, website = 'Argentina', 'Argentine peso', 'ARS', '$', 'Finder Argentina' %}
+ {% elseif locale_code == 'es_co' %}{% set country, curName, curCode, curSym, website = 'Colombia', 'Colombian peso', 'COP', '$', 'Finder Colombia' %}
+ {% elseif locale_code == 'es_pe' %}{% set country, curName, curCode, curSym, website = 'Peru', 'Peruvian sol', 'PEN', 'S/', 'Finder Peru' %}
+ {% elseif locale_code == 'es_gt' %}{% set country, curName, curCode, curSym, website = 'Guatemala', 'Guatemalan quetzal', 'GTQ', 'Q', 'Finder Guatemala' %}
+ {% elseif locale_code == 'es_uy' %}{% set country, curName, curCode, curSym, website = 'Uruguay', 'Uruguayan peso', 'UYU', '$', 'Finder Uruguay' %}
+ {% elseif locale_code == 'es_sv' %}{% set country, curName, curCode, curSym, website = 'El Salvador', 'US dollar', 'USD', '$', 'Finder El Salvador' %}
+ {% else %}{% set country, curName, curCode, curSym, website = 'country name error', 'currency name error', 'currency symbol error', 'currency code error','Finder' %}
+ {% endif %}
+ 
+
+ {#-# Changes spellings based on region #-#}
+ {% if (locale == 'en_us') or (locale == 'en_ph') %}
+ {% set alise, mise, isation, iarise, avour, okenised, anellist, alyse, tilise, icence, ffence, aveller, uelled, enrol, ulfil = 'alize', 'mize', 'ization', 'iarize', 'avor', 'okenized', 'anelist', 'alyze', 'tilize', 'icense', 'ffense', 'aveler', 'ueled', 'nroll', 'ulfill' %}
+ {% else %}
+ {% set alise, mise, isation, iarise, avour, okenised, anellist, alyse, tilise, icence, ffence, aveller, uelled, enrol, ulfil = 'alise', 'mise', 'isation', 'iarise', 'avour', 'okenised', 'anellist', 'alyse', 'tilise', 'icense', 'ffence', 'aveller', 'uelled', 'enrol', 'ulfil' %}
+ {% endif %}
+ 
+
+ 
+
+ {#-# Gets list of product IDs, either via product set or auto generated #-#}
+ {% set productIds = do_shortcode_twig('[nb_product_set niche="GXFCY" product_set_id="' ~ tableCode ~ '" include_placement_inactive="no"]') %}
+ {% if (productIds is empty) or (productIds|split(',')|length == 0) or (tableCode == '65d6af11-8919-4805-98f8-a01d558b2609') %}
+ {% set productIds = do_shortcode_twig('[partial id="1692954" global="true" coin_symbol="' ~ symbol|upper ~ '" product_list="only"]')|split(',')|slice(1,length) %}
+ {% else %}
+ {% set productIds = productIds|split(',') %}
+ {% endif %}
+ 
+
+ {% set products = [] %}
+ {% if (productIds is iterable) and (productIds|join|length > 5) and (productIds is not empty) %}
+ {#-# Gets multiple values for each of the products in the product IDs list #-#}
+ {% set products = do_shortcode_twig('[nb:values niche_code="GXFCY" record_type="PRODUCT" fields="GENERAL.PROVIDER_ID,EXCHANGES.DEPOSIT_METHODS_MULTI,GENERAL.NAME" filter="(GENERAL.HIDE_REDIRECT_CTA==0 and GENERAL.ACTIVE==TRUE and GENERAL.ID=in=(' ~ productIds|join(',') ~ '))"]')|json_decode %}
+ 
+
+ {#-# Gets list of provider IDs for each provider of any of the products matched above #-#}
+ {% set providerIds = [] %}
+ {% if (products is iterable) and (products is not empty) %}
+ {% for i in products %}
+ {% set providerIds = providerIds|merge([products[loop.index0]["raw"]["GENERAL.PROVIDER_ID"]]) %}
+ {% endfor %}
+ {% endif %}
+ 
+
+ {% set exchangeCount = products|length %}
+ 
+
+ {% if providerIds|join|length > 5 %}
+ {#-# Gets GENERAL.NAME from each of the providers in the provider IDs list #-#}
+ {% set providers = do_shortcode_twig('[nb:values niche_code="GXFCY" record_type="PROVIDER" fields="GENERAL.NAME" filter="(GENERAL.ID=in=(' ~ providerIds|join(',') ~ '))"]')|json_decode %}
+ {% endif %}
+ 
+
+ {#-# For convenience, provider ID key to provider name value #-#}
+ {% set providerIdsToNames = [] %}
+ {% for i in providers %}
+ {% set providerIdsToNames = providerIdsToNames|merge({(providers[loop.index0]["id"]): providers[loop.index0]["decorated"]["GENERAL.NAME"]}) %}
+ {% endfor %}
+ {% endif %}
+ 
+
+ {#-# Logic for best ways to pay #-#}
+ {% set exchangeNamesInOrder = [] %}
+ {% set paypalExchanges = [] %}
+ 
+
+ {% for i in productIds %}
+ {% set firstExchange = providers[loop.index0]["decorated"]["GENERAL.NAME"] %}
+ {% set exchangeNamesInOrder = exchangeNamesInOrder|merge([firstExchange]) %}
+ {% set deposits = products[loop.index0]["decorated"]["EXCHANGES.DEPOSIT_METHODS_MULTI"] %}
+ {% if 'PayPal' in deposits %}
+ {% set paypalExchanges = paypalExchanges|merge([firstExchange]) %}
+ {% endif %}
+ {% endfor %}
+ 
+
+ 
+
+ {#-# Sets local bank transfer methods #-#}
+ {% if locale == 'en_uk' %}
+ {% set bankList = ['BACS','Banca en línea','ACH','Bank Wire','Bankoverschrijving','Bankoverschrijving (SEPA)','Banküberweisung','Banküberweisung (SEPA)','Bonifico bancario','BPAY','Direct Bank Deposit','EFT','Electronic Funds Transfer','Express Interac e-Transfer','Faster Payments (FPS)','Faster Payments Service','Fedwire','iDEAL','IMPS','Instant SEPA','Interac e-Transfer','Interac Online','NEFT','NPP','Onlinebanking','PayID','Pemindahan bank','POLi','RTGS','SEPA','SPEI Transfer','SWIFT','Transferencia bancaria','Transferencia bancaria (ACH)','Transferencia bancaria (SEPA)','Transferencia electrónica','Überweisung','UPI','Wayar Bank','ธนาคารออนไลน์','ผ่านธนาคาร','โอนเงินผ่านธนาคาร','轉數快FPS','銀行振込','銀行轉賬','銀行轉賬(ACH)','電匯'] %}
+ {% else %}
+ {% set bankList = ['BACS','Banca en línea','ACH','Bank Wire','Bankoverschrijving','Bankoverschrijving (SEPA)','Banküberweisung','Banküberweisung (SEPA)','Bonifico bancario','BPAY','Direct Bank Deposit','EFT','Electronic Funds Transfer','Express Interac e-Transfer','Faster Payments (FPS)','Faster Payments Service','Fedwire','iDEAL','IMPS','Instant SEPA','Interac e-Transfer','Interac Online','NEFT','NPP','Onlinebanking','Osko','PayID','Pemindahan bank','POLi','RTGS','SEPA','SOFORT','Sofort','SPEI Transfer','SWIFT','Transferencia bancaria','Transferencia bancaria (ACH)','Transferencia bancaria (SEPA)','Transferencia electrónica','Überweisung','UPI','Wayar Bank','ธนาคารออนไลน์','ผ่านธนาคาร','โอนเงินผ่านธนาคาร','轉數快FPS','銀行振込','銀行轉賬','銀行轉賬(ACH)','電匯'] %}
+ {% endif %}
+ 
+
+ {% set localBank = [] %}
+ {% for i in deposits %}
+ {% if i in bankList %}
+ {% set localBank = localBank|merge([i]) %}
+ {% endif %}
+ {% endfor %}
+ 
+
+ {#-# Names regulatory bodies per geo where applicable #-#}
+ {% if locale == 'en_au' %}
+ {% set regulatorLong, regulatorShort = 'the Australian Transaction Reports and Analysis Centre', 'AUSTRAC' %}
+ {% elseif locale == 'en_uk' %}
+ {% set regulatorLong, regulatorShort = 'the Financial Conduct Authority', 'the FCA' %}
+ {% elseif locale == 'en_us' %}
+ {% set regulatorLong, regulatorShort = 'the Financial Crimes Enforcement Network', 'FinCEN' %}
+ {% elseif locale == 'en_ca' %}
+ {% set regulatorLong, regulatorShort = 'the Financial Transactions and Reports Analysis Centre', 'FINTRAC' %}
+ {% elseif locale == 'en_nz' %}
+ {% set regulatorLong, regulatorShort = 'the Financial Markets Authority', 'the FMA' %}
+ {% elseif locale == 'en_sg' %}
+ {% set regulatorLong, regulatorShort = 'the Monetary Authority of Singapore', 'the MAS' %}
+ {% elseif locale == 'en_my' %}
+ {% set regulatorLong, regulatorShort = 'the Securities Commission Malaysia', 'the SC' %}
+ {% elseif locale == 'en_ph' %}
+ {% set regulatorLong, regulatorShort = 'the Bangko Sentral ng Pilipinas', 'the BSP' %}
+ {% elseif locale == 'en_in' %}
+ {% set regulatorLong, regulatorShort = 'the Reserve Bank of India', 'the RBI' %}
+ {% elseif locale == 'en_za' %}
+ {% set regulatorLong, regulatorShort = 'the Financial Sector Conduct Authority', 'the FSCA' %}
+ {% else %}
+ {% set regulatorLong, regulatorShort = 'a local regulator', 'a local regulator' %}
+ {% endif %}
+ 
+
+ {#-# Declares all variables to pass to other partials #-#}
+ {% set array = [] %}
+ {% set array = array|merge({'id':(id),'active':(active),'symbol':(symbol),'name':(name),'marketRank':(marketRank),'releaseDate':(releaseDate),'consensusMethod':(consensusMethod),'algorithm':(algorithm),'mineable':(mineable),'targetFiat':(targetFiat),'marketCap':(marketCap),'price':(price),'change24h':(change24h),'percentChange24h':(percentChange24h),'priceTimestamp':(priceTimestamp),'ohlcStart':(ohlcStart),'ohlcEnd':(ohlcEnd),'ohlc0':(ohlc0),'ohlc1':(ohlc1),'ohlc2':(ohlc2),'ohlc3':(ohlc3),'ohlc4':(ohlc4),'ohlc5':(ohlc5),'ohlc6':(ohlc6),'ohlc7':(ohlc7),'websiteLink':(websiteLink),'whitepaper0':(whitepaper0),'whitepaper1':(whitepaper1),'whitepaper2':(whitepaper2),'twitter':(twitter),'reddit':(reddit),'messageBoard0':(messageBoard0),'messageBoard1':(messageBoard1),'messageBoard2':(messageBoard2),'announcement0':(announcement0),'announcement1':(announcement1),'explorer0':(explorer0),'explorer1':(explorer1),'explorer2':(explorer2),'explorer3':(explorer3),'sourceCode0':(sourceCode0),'sourceCode1':(sourceCode1),'customIntro':(customIntro),'customVerdict':(customVerdict),'customTeamMembers':(customTeamMembers),'customPartnerships':(customPartnerships),'customTokenUses':(customTokenUses),'customIndustry':(customIndustry),'customNetwork':(customNetwork),'customSourcebox':(customSourcebox),'image':(image),'dataType':(dataType),'maxSupply':(maxSupply),'totalSupply':(totalSupply),'circulatingSupply':(circulatingSupply),'totalVolume24h':(totalVolume24h),'high24h':(high24h),'low24h':(low24h),'atl':(atl),'atlDate':(atlDate),'atlPercentChange':(atlPercentChange),'ath':(ath),'athDate':(athDate),'athPercentChange':(athPercentChange),'percentChange7d':(percentChange7d),'percentChange14d':(percentChange14d),'percentChange30d':(percentChange30d),'percentChange60d':(percentChange60d),'percentChange200d':(percentChange200d),'percentChange1y':(percentChange1y),'marketCapChange24h':(marketCapChange24h),'marketCapPercentChange24h':(marketCapPercentChange24h),'percentChange1h':(percentChange1h),'developments':(developments),'website':(website),'tableCode':(tableCode),'locale':(locale),'country':(country),'curName':(curName),'curCode':(curCode),'curSym':(curSym),'alise':(alise),'mise':(mise),'isation':(isation),'iarise':(iarise),'vour':(vour),'okenised':(okenised),'url':(url),'product':(productIds),'exchangeNamesInOrder':(exchangeNamesInOrder),'tableArray':(tableArray),'paypalExchanges':(paypalExchanges),'regulatorLong':(regulatorLong),'regulatorShort':(regulatorShort),'localBank':(localBank),'exchangeCount':(exchangeCount)}) %}
+ 
+
+ {{ array | json_encode | raw }}
